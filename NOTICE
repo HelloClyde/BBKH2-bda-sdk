@@ -1,0 +1,16 @@
+BBK H2 Native BDA SDK
+Copyright 2026 HelloClyde and contributors
+
+This is an independent SDK for the BBK H2 V3.20 desktop. BBK and related
+product names are the property of their respective owners.
+
+The original SDK code, example programs and documentation are licensed
+under Apache License 2.0. The SDK includes small graphics and a PCM click
+for the examples. Firmware and the external toolchain are distributed
+separately by their respective sources.
+
+References used for BDA format and API research:
+* ZhiYB's analysis of the BBK ibox H2 firmware and BDA format.
+* The BBK H1 Native BDA SDK by MrDefinition1999 and contributors, Apache-2.0.
+* The 9288T development kit, referenced for service names in firmware-abi.csv.
+* The Ingenic reference manual, referenced for TCU initialization.
