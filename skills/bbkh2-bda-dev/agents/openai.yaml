@@ -1,0 +1,4 @@
+interface:
+  display_name: "步步高 H2 BDA 开发"
+  short_description: "开发与移植 H2 V3.20 应用，排查首屏死机、选文件和触摸失效"
+  default_prompt: "请用 $bbkh2-bda-dev 根据当前 SDK 开发或移植 H2 应用，并验证显存边界和输入切换。"

@@ -43,6 +43,60 @@ int h2_read_pointer(H2Pointer *pointer)
     return 0;
 }
 
+/* V3.20 input+04/+08/+10 are snapshots maintained by the GUI loop.
+ * In a frame loop use the pen interrupt state and the system calibration
+ * routine instead. Sampling may first see a held pen, not the down edge. */
+typedef unsigned (*PenState)(void);
+typedef void (*PenPosition)(uint16_t *, uint16_t *);
+typedef int (*ReadButtons)(uint8_t *);
+typedef void (*FinishPolling)(void);
+
+int h2_poll_pointer(H2Pointer *pointer)
+{
+    enum { PEN_DOWN = 11, PEN_MOVE = 12 };
+    if (!pointer)
+        return -1;
+    *pointer = (H2Pointer){0};
+    PenState state = (PenState)h2_service_entry(H2_SERVICE_KERNEL, 0x90);
+    PenPosition position = (PenPosition)h2_service_entry(H2_SERVICE_KERNEL, 0xfc);
+    if (!state || !position)
+        return -1;
+    unsigned event = state();
+    if (event == PEN_DOWN || event == PEN_MOVE) {
+        uint16_t x, y;
+        position(&x, &y);
+        if (x >= H2_SCREEN_WIDTH || y >= H2_SCREEN_HEIGHT)
+            return -1;
+        *pointer = (H2Pointer){ .x = x, .y = y, .buttons = H2_POINTER_PRESSED };
+    }
+    return 0;
+}
+
+int h2_poll_keys(H2Keys *keys)
+{
+    if (h2_read_keys(keys))
+        return -1;
+    ReadButtons read = (ReadButtons)h2_service_entry(H2_SERVICE_KERNEL, 0x8c);
+    if (!read)
+        return -1;
+    /* The four physical navigation buttons can bypass the GUI scancode
+     * table. Keep the two volume controls separate from direction keys. */
+    uint8_t buttons[6];
+    read(buttons);
+    keys->down[H2_KEY_RIGHT] = buttons[0];
+    keys->down[H2_KEY_LEFT] = buttons[1];
+    keys->down[H2_KEY_ESCAPE] = buttons[4];
+    keys->down[H2_KEY_ENTER] = buttons[5];
+    return 0;
+}
+
+void h2_finish_polling(void)
+{
+    FinishPolling finish = (FinishPolling)h2_service_entry(H2_SERVICE_KERNEL, 0x380);
+    if (finish)
+        finish();
+}
+
 int h2_decode_touch(uint32_t message, uintptr_t wparam, uintptr_t lparam, H2Touch *touch)
 {
     if (!touch || message < H2_MSG_TOUCH_DOWN || message > H2_MSG_TOUCH_MOVE)

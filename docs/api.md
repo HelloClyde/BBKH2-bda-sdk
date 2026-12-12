@@ -14,6 +14,23 @@ H2 也用 `GUI + 偏移` 调用原生 GUI 函数，窗口过程接收窗口句�
 
 两版 H2 V3.20 的 GUI、文件、堆和内核表指针分别位于 `0x81C30000` 的 `+0x04`、`+0x08`、`+0x10`、`+0x18`。SDK 使用 MIPS32 小端、o32、软浮点调用约定。运行时每次启动都清零 `.bss`，由加载器复制 `.data` 和代码。固件入口调用前已建立应用栈。[H2 固件与 BDA 格式分析](https://zhiyb.github.io/blog/2026/05/23/Reverse-engineering-BBK-ibox-H2/#bda-file-format)
 
+## 系统文件选择器
+
+从应用主线程调用，系统接管文件列表、触摸与按键。路径和标题使用 GBK 字节，目录以反斜杠结尾，支持 B 盘和 C 盘。扩展名不加点，以英文分号分隔。调用期间保留输入字符串，输出缓冲区单独提供。
+
+~~~c
+char path[520];
+int selected = h2_select_file("B:\\GBA\\", "gba;gb;gbc", "选择游戏", path, sizeof path);
+if (selected == 1)
+    h2_message_box(0, path, "已选择", H2_MB_OK);
+~~~
+
+返回 1 时输出完整路径。取消返回 0，参数、接口或结果异常及缓冲区不足返回 -1，此时输出为空。接口参照 H2 V3.20「电子图书」和「电子画板」的原生流程，调用 GUI 表的 0x674 打开选择器，0x66C 获取选中项，0x670 释放结果链表。应用无需释放路径。
+
+## 应用内存
+
+V3.20 的 LCD 刷新目标占用高端内存。链接时确保代码、数据、清零区和自建栈的结束地址不超过 0x81F7A000。选用自定义链接脚本时也需保留此限制。
+
 ## 公共 API
 
 以 [`include/h2_sdk.h`](../include/h2_sdk.h) 中的类型和签名为准。`include/h2_string.h` 提供 freestanding 构建用的 `memcpy`、`memset`、`memmove`、`memcmp` 和 `strlen` 声明。
@@ -25,7 +42,9 @@ H2 也用 `GUI + 偏移` 调用原生 GUI 函数，窗口过程接收窗口句�
 | 菜单 | `create_menu` 建立菜单栏，`create_popup_menu` 建立弹出菜单。`insert_menu_item` 插入 `H2MenuItem`，`GetMenu` 对应 `get_menu`。`H2_MENU_BY_POSITION` 按从零开始的位置选择菜单项。 |
 | 消息循环 | `post_message` 和 `send_notify_message` 将消息放入队列。`get_message` 取消息，`translate_message` 转换键盘消息，`dispatch_message` 调用目标窗口过程。`post_quit_message` 结束对应窗口的消息循环。 |
 | 消息和输入 | `H2_MSG_INITDIALOG` 用于创建后的初始化，`H2_MSG_COMMAND` 的 `wparam` 低 16 位为控件 ID，可用 `h2_command_id` 提取。键盘消息的 `wparam` 为扫描码。`h2_run_fullscreen` 建立无边框模态窗口，固件继续分发消息。`h2_decode_touch` 读取窗口客户区的触摸坐标与原始标志。 |
-| 按住状态 | `h2_key_down` 查询一个扫描码，`h2_read_keys` 把原厂键盘状态复制到 `H2Keys.down`。`h2_read_pointer` 读取原厂输入驱动当前的屏幕坐标和按钮位，笔尖按下时 `buttons & H2_POINTER_PRESSED` 有值。 |
+| GUI 消息循环内的按住状态 | `h2_key_down` 查询一个扫描码，`h2_read_keys` 把原厂键盘状态复制到 `H2Keys.down`。`h2_read_pointer` 读取原厂输入驱动当前的屏幕坐标和按钮位，笔尖按下时 `buttons & H2_POINTER_PRESSED` 有值。 |
+| 独立游戏循环 | 不运行 GUI 消息循环时使用非阻塞的 h2_poll_pointer 和 h2_poll_keys。前者从触屏中断状态和系统校准函数取得屏幕坐标，按下和移动阶段都有 H2_POINTER_PRESSED 标志。坐标仅在按住时有效。需要判断抬笔位置时，调用方应保存最后一次按住的坐标。后者以原厂实体键读数更新左右、跳出和确定键。 |
+| 返回系统界面 | 独立循环结束后，进入文件选择器或退出前调用一次 h2_finish_polling()。该操作丢弃积压的共享输入队列消息，不能每帧调用，也不要在 GUI 消息循环中调用。 |
 | 时间 | `set_timer(window, id, interval_ms)` 注册窗口定时器，用 `H2_MSG_TIMER` 的 `wparam` 识别 `id`。`reset_timer` 重设周期，`is_timer_installed` 查询，`kill_timer` 注销。`get_tick_count` 按 10 毫秒步进，`h2_read_clock` 读取设备日历时间。 |
 | 文件与目录 | `H2Files` 提供文件读写、`clear_error`、`flush`、目录枚举、`change_directory`、`get_cwd` 和卷同步。`get_disk_space` 查询 A、B 或 SD 的簇数和扇区大小。`h2_file_stat` 查询文件大小和路径类型。`read/write` 返回完成的元素数，`seek` 返回新位置。 |
 | 资源文件 | `h2_blob_load` 将整个文件读入 `H2Blob`，用 `h2_blob_free` 释放。空文件成功加载时 `size` 为 `0`。 |

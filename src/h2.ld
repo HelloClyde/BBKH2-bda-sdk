@@ -13,6 +13,6 @@ SECTIONS {
         __h2_bss_end = .;
     }
     ASSERT(h2_entry == 0x81c30040, "H2 entry point moved")
-    ASSERT(. <= 0x82000000, "Application exceeds the H2 32 MiB RAM address space")
+    ASSERT(. <= 0x81f7a000, "H2 image overlaps reserved LCD memory")
     /DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .comment .gnu.attributes .eh_frame*) }
 }

@@ -47,6 +47,7 @@ def make_archive(compiled):
         Path("LICENSE"), Path("NOTICE"), Path("README.md"), Path("requirements-build.txt"),
         Path("__init__.py"), Path("h2_bda.py"), Path("build_examples.py"), Path("firmware-abi.csv"),
         Path("scripts/setup-toolchain.ps1"), Path("docs/api.md"), Path("docs/validation.md"),
+        Path("skills/bbkh2-bda-dev/SKILL.md"), Path("skills/bbkh2-bda-dev/agents/openai.yaml"),
         Path("examples/hello.c"), Path("examples/device.c"), Path("examples/game.c"),
         Path("examples/H2DEMO.PNG"), Path("examples/H2DEMO.BMP"), Path("examples/H2CLICK.WAV"),
     }

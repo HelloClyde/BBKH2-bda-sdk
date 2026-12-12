@@ -485,6 +485,13 @@ int h2_key_down(unsigned scancode);
 int h2_read_keys(H2Keys *keys);
 int h2_read_pointer(H2Pointer *pointer);
 
+/* Non-blocking input for fullscreen frame loops without a GUI message pump.
+ * Pointer coordinates are valid only while H2_POINTER_PRESSED is set. */
+int h2_poll_pointer(H2Pointer *pointer);
+int h2_poll_keys(H2Keys *keys);
+/* Discard accumulated input once when returning to the native GUI. */
+void h2_finish_polling(void);
+
 /* The draw framebuffer is shared with the GUI. Use it while your window is active. */
 uint16_t *h2_framebuffer(void);
 int h2_present_full(void);
@@ -517,6 +524,12 @@ int h2_image_decode(const void *data, size_t size, H2Image *image);
 int h2_image_load_bmp(const char *path, H2Image *image);
 int h2_image_load_bmp_memory(const void *bmp, size_t size, H2Image *image);
 void h2_image_free(H2Image *image);
+
+/* Native V3.20 selector on B: or C:. Use GBK and a trailing backslash,
+ * e.g. "B:\\GBA\\", "gba;gb;gbc". Returns 1 with a full path, 0 on
+ * cancellation or -1 on error. Output must be separate from the inputs. */
+int h2_select_file(const char *directory, const char *extensions, const char *title,
+                   char *output, size_t capacity);
 
 /* Exact byte counts, with 0 for success and -1 for a short transfer or error. */
 int h2_file_read_exact(H2File *file, void *data, size_t bytes);

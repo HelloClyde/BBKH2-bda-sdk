@@ -1,6 +1,6 @@
 # BBK H2 原生 BDA SDK
 
-为步步高 @ibox H2 V3.20 编译可在桌面启动的原生 C 和 MIPS 汇编应用。支持 JZ4720 NAND 和 JZ4750L eMMC 两版固件。SDK 提供 GUI+ 窗口和控件、触摸与按键、RGB565 绘图、图像解码、FAT 文件访问、WAV 和 PCM 音频，以及帧计时和代码缓存接口。
+为步步高 @ibox H2 V3.20 编译可在桌面启动的原生 C 和 MIPS 汇编应用。支持 JZ4720 NAND 和 JZ4750L eMMC 两版固件。SDK 提供 GUI+ 窗口和控件、触摸与按键、RGB565 绘图、图像解码、系统文件选择器、FAT 文件访问、WAV 和 PCM 音频，以及帧计时和代码缓存接口。
 
 ## 快速开始
 
@@ -23,6 +23,14 @@ python build_examples.py --toolchain "$h2Toolchain"
 ```powershell
 python h2_bda.py examples/game.c --toolchain "$h2Toolchain" --title "H2游戏" --icon-art examples/H2DEMO.PNG -o dist/H2_Game.bda
 ```
+
+## Codex 开发技能
+
+[bbkh2-bda-dev](skills/bbkh2-bda-dev/SKILL.md) 介绍 H1 移植、首次刷新死机、系统选文件、GBK 点阵，以及从原厂窗口进入独立帧循环后触摸失效的排查方法。
+
+可以直接让 Codex 阅读本仓库的 `skills/bbkh2-bda-dev/SKILL.md`。若要跨项目使用，将整个 `skills/bbkh2-bda-dev` 文件夹复制到 `$CODEX_HOME/skills/`（默认是用户主目录下的 `.codex/skills/`），新会话中输入 `$bbkh2-bda-dev 检查我的 H2 应用选完文件后为什么无法触摸`。技能可单独复制，编译时仍需项目使用的 SDK。
+
+## 参考
 
 - [接口、原厂服务表和图标参数](docs/api.md)
 - [两版固件的验证范围](docs/validation.md)

@@ -40,6 +40,8 @@ def pack_native(payload, *, title, description, icons, category=BDA_CATEGORY):
 
     start = HEADER_SIZE + 2 * ICON_SIZE
     total = start + len(payload)
+    if ENTRY + len(payload) > 0x81F7A000:
+        raise ValueError("The native payload overlaps the H2 LCD buffers")
     if total > MAX_FILE_SIZE:
         raise ValueError("The H2 loader accepts BDA files of at most 4 MiB")
     header = bytearray(HEADER_SIZE)
